@@ -1,0 +1,505 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gather — Events, made memorable</title>
+    <script>
+        try { if (localStorage.getItem('gather-theme') === 'dark') document.documentElement.dataset.theme = 'dark'; } catch {}
+    </script>
+    <style>
+        /* --- BRANDED DARK MODE SCHEME (SLATE PARADIGM) --- */
+        :root {
+            --bg-base: #0f172a;       
+            --bg-surface: #1e293b;    
+            --bg-element: #334155;    
+            --text-main: #f8fafc;     
+            --text-muted: #94a3b8;    
+            --accent: #10b981;        
+            --accent-hover: #059669;
+            --danger: #ef4444;        
+            --danger-hover: #dc2626;
+            --warning: #f59e0b;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
+        body { background-color: var(--bg-base); color: var(--text-main); min-height: 100vh; display: flex; flex-direction: column; }
+        
+        /* --- INTEGRATED FULL-STACK NAVBAR SYSTEM --- */
+        header { 
+            background-color: var(--bg-surface); border-bottom: 1px solid var(--bg-element); 
+            padding: 1rem 2rem; display: flex; justify-content: space-between; align-items: center; 
+            position: sticky; top: 0; z-index: 100;
+        }
+        .logo { font-size: 1.5rem; font-weight: 700; color: var(--accent); letter-spacing: -0.5px; cursor: pointer; }
+        
+        .nav-links { display: flex; gap: 1.25rem; align-items: center; }
+        .nav-item { color: var(--text-muted); text-decoration: none; font-weight: 600; font-size: 0.9rem; cursor: pointer; transition: color 0.2s; user-select: none; }
+        .nav-item:hover, .nav-item.active { color: var(--text-main); }
+        .nav-item.accent-link { color: var(--accent); }
+        .nav-item.accent-link:hover { color: var(--accent-hover); }
+
+        .user-badge { color: var(--text-main); font-size: 0.85rem; font-weight: 500; background: var(--bg-base); padding: 0.4rem 0.75rem; border-radius: 6px; border: 1px solid var(--bg-element); }
+        
+        .logout-btn { background: none; border: 1px solid var(--danger); color: var(--danger); padding: 0.4rem 0.8rem; border-radius: 6px; cursor: pointer; font-size: 0.85rem; font-weight: 600; }
+        .logout-btn:hover { background-color: var(--danger); color: white; }
+
+        main { flex: 1; padding: 2rem; max-width: 1400px; width: 100%; margin: 0 auto; }
+        
+        /* Isolated Screen System Classes */
+        .app-screen { display: none; animation: pageFade 0.25s ease-in-out; }
+        .app-screen.active { display: block; }
+        @keyframes pageFade { from { opacity: 0; transform: translateY(2px); } to { opacity: 1; transform: translateY(0); } }
+
+        /* Welcome Landing Screen Options Layout */
+        .welcome-hero { text-align: center; max-width: 600px; margin: 4rem auto 2rem auto; }
+        .welcome-hero h1 { font-size: 2.75rem; margin-bottom: 1rem; font-weight: 800; letter-spacing: -1px; }
+        .welcome-hero p { color: var(--text-muted); font-size: 1.15rem; line-height: 1.6; }
+        .auth-choice-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; max-width: 600px; margin: 0 auto; }
+        .choice-card { background: var(--bg-surface); border: 1px solid var(--bg-element); border-radius: 12px; padding: 2rem; text-align: center; cursor: pointer; transition: transform 0.2s, border-color 0.2s; }
+        .choice-card:hover { transform: translateY(-2px); border-color: var(--accent); }
+        .choice-card h3 { margin-bottom: 0.5rem; color: var(--text-main); }
+        .choice-card p { color: var(--text-muted); font-size: 0.9rem; margin-bottom: 1.5rem; }
+
+        /* Auth Form Toggle Framework */
+        .portal-choice-wrapper { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-bottom: 1.5rem; }
+        .portal-choice-btn { background: var(--bg-base); border: 1px solid var(--bg-element); color: var(--text-muted); padding: 0.75rem; border-radius: 8px; cursor: pointer; font-weight: 600; }
+        .portal-choice-btn.active { background: var(--accent); color: white; border-color: var(--accent); }
+        .auth-container { max-width: 420px; margin: 3rem auto; background-color: var(--bg-surface); border: 1px solid var(--bg-element); border-radius: 12px; padding: 2rem; box-shadow: 0 20px 25px -5px rgba(0,0,0,0.3); }
+        .auth-toggle { text-align: center; margin-top: 1rem; color: var(--text-muted); font-size: 0.875rem; cursor: pointer; text-decoration: underline; }
+
+        /* General Layout Grid Systems */
+        h2, h3 { margin-bottom: 1.5rem; font-weight: 600; }
+        .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 1.5rem; margin-bottom: 2.5rem; }
+        .card { background-color: var(--bg-surface); border: 1px solid var(--bg-element); border-radius: 12px; padding: 1.5rem; }
+        
+        /* Analytics Status Bars Tracker Modules */
+        .stat-card { display: flex; flex-direction: column; justify-content: center; }
+        .stat-card .label { color: var(--text-muted); font-size: 0.875rem; text-transform: uppercase; }
+        .stat-card .value { font-size: 2.5rem; font-weight: 700; margin-top: 0.5rem; color: var(--text-main); }
+        .stat-card.accented .value { color: var(--accent); }
+        
+        .dashboard-bar-wrapper { margin-top: 1rem; display: flex; flex-direction: column; gap: 0.75rem; }
+        .bar-container { background: var(--bg-base); border-radius: 6px; height: 12px; width: 100%; overflow: hidden; border: 1px solid var(--bg-element); }
+        .bar-fill { height: 100%; background: var(--accent); transition: width 0.4s ease-in-out; }
+        .bar-labels { display: flex; justify-content: space-between; font-size: 0.85rem; color: var(--text-muted); }
+
+        /* Global Dynamic Forms Elements */
+        .form-group { margin-bottom: 1.25rem; }
+        .form-group label { display: block; color: var(--text-muted); margin-bottom: 0.5rem; font-size: 0.9rem; }
+        input, select, textarea { width: 100%; padding: 0.75rem 1rem; background-color: var(--bg-base); border: 1px solid var(--bg-element); border-radius: 8px; color: var(--text-main); font-size: 1rem; }
+        input:focus, select:focus, textarea:focus { outline: none; border-color: var(--accent); }
+        
+        .btn { display: inline-block; background-color: var(--accent); color: white; padding: 0.75rem 1.5rem; border: none; border-radius: 8px; font-weight: 600; cursor: pointer; text-align: center; transition: 0.2s; width: 100%; }
+        .btn:hover { background-color: var(--accent-hover); }
+        .btn-danger { background-color: var(--danger); }
+        .btn-danger:hover { background-color: var(--danger-hover); }
+        .btn-secondary { background-color: var(--bg-element); color: var(--text-main); }
+        .btn-secondary:hover { background-color: #475569; }
+
+        .filter-bar { display: flex; gap: 1rem; margin-bottom: 2rem; background-color: var(--bg-surface); padding: 1rem; border-radius: 10px; border: 1px solid var(--bg-element); }
+        .tag { background-color: var(--bg-element); padding: 0.25rem 0.75rem; border-radius: 99px; font-size: 0.75rem; color: var(--text-muted); width: fit-content; }
+        
+        .status-badge { padding: 0.25rem 0.5rem; border-radius: 6px; font-size: 0.8rem; font-weight: 600; display: inline-block; }
+        .status-pending { background-color: rgba(245, 158, 11, 0.2); color: var(--warning); }
+        .status-approved { background-color: rgba(16, 185, 129, 0.2); color: var(--accent); }
+        .status-rejected { background-color: rgba(239, 68, 68, 0.2); color: var(--danger); }
+
+        .table-container { overflow-x: auto; background-color: var(--bg-surface); border: 1px solid var(--bg-element); border-radius: 12px; margin-top: 1rem; }
+        table { width: 100%; border-collapse: collapse; text-align: left; }
+        th, td { padding: 1rem 1.5rem; border-bottom: 1px solid var(--bg-element); vertical-align: middle; }
+        th { background-color: rgba(0,0,0,0.2); color: var(--text-muted); font-size: 0.85rem; text-transform: uppercase; }
+    
+.event-card { display:flex; flex-direction:column; justify-content:space-between; gap:1.25rem; min-height:230px; }
+.event-card h3 { margin:.8rem 0 .6rem; font-size:1.25rem; }
+.booking-actions { display:flex; gap:.55rem; margin-top:1rem; }
+.booking-actions .btn { padding:.55rem .65rem; font-size:.85rem; }
+.table-btn { width:auto; padding:.45rem .7rem; font-size:.8rem; box-shadow:none; }
+.demo-note { max-width:760px; margin:1.2rem auto; text-align:center; color:var(--text-muted); font-size:.9rem; }
+.empty-state { grid-column:1/-1; text-align:center; padding:2rem; }
+.empty-state h3 { margin:0 0 .4rem; }
+.empty-state p { color:var(--text-muted); margin-bottom:1rem; }
+.app-footer span { display:block; margin-top:.25rem; }
+@media (max-width:560px) { .booking-actions { flex-direction:column; } .table-btn { margin:.15rem 0; } }
+
+</style>
+<style>
+/* Gather visual refresh */
+:root {
+  --bg-base: #f6f7f4;
+  --bg-surface: #ffffff;
+  --bg-element: #e6e9e3;
+  --text-main: #17221f;
+  --text-muted: #66736e;
+  --accent: #177b65;
+  --accent-hover: #11634f;
+  --danger: #c4514b;
+  --danger-hover: #a93f39;
+  --warning: #a86b13;
+  --ink-soft: #dcece5;
+  --shadow-soft: 0 12px 34px rgba(28, 50, 42, .07);
+}
+html { scroll-behavior: smooth; }
+body {
+  background: var(--bg-base);
+  color: var(--text-main);
+  line-height: 1.55;
+  letter-spacing: -.01em;
+}
+header {
+  background: rgba(255,255,255,.94);
+  border-bottom: 1px solid #e8ece8;
+  padding: .85rem clamp(1rem, 4vw, 3.5rem);
+  box-shadow: 0 3px 16px rgba(20,40,32,.035);
+  backdrop-filter: blur(14px);
+}
+.logo { color: var(--text-main); font-size: 1.45rem; letter-spacing: -.07em; }
+.logo::after { content: "."; color: var(--accent); }
+.nav-links { gap: clamp(.55rem, 1.4vw, 1.25rem); }
+.nav-item { font-size: .88rem; }
+.nav-item:hover, .nav-item.active { color: var(--accent); }
+.nav-item.accent-link { color: var(--accent); }
+.user-badge { color: var(--text-main); background: #f6f8f6; border-color: #e4e9e5; border-radius: 999px; }
+.logout-btn { border-radius: 999px; }
+main { max-width: 1280px; padding: clamp(1.2rem, 4vw, 3rem); }
+.welcome-hero {
+  position: relative; overflow: hidden; text-align: left; max-width: none;
+  margin: 1rem 0 1.5rem; padding: clamp(2rem, 6vw, 5rem);
+  border: 1px solid #dcebe3; border-radius: 28px;
+  background: radial-gradient(ellipse at 85% 15%, rgba(128,190,159,.25), transparent 34%), linear-gradient(120deg, #edf6f0 0%, #f7f8f3 63%, #eef4ec 100%);
+}
+.welcome-hero::before {
+  content: "GOOD THINGS HAPPEN TOGETHER"; display: inline-flex; margin-bottom: 1.15rem;
+  padding: .4rem .72rem; border: 1px solid #cee2d6; border-radius: 999px;
+  color: var(--accent); background: rgba(255,255,255,.65); font-size: .7rem; font-weight: 800; letter-spacing: .13em;
+}
+.welcome-hero h1 { max-width: 760px; font-size: clamp(2.4rem, 6vw, 4.6rem); line-height: 1.02; letter-spacing: -.065em; margin-bottom: 1.1rem; }
+.welcome-hero p { max-width: 620px; color: #586a62; font-size: clamp(1rem, 2vw, 1.18rem); }
+.auth-choice-grid { max-width: none; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; }
+.choice-card { text-align: left; padding: 1.6rem; border-radius: 18px; background: #fff; box-shadow: var(--shadow-soft); }
+.choice-card:hover { transform: translateY(-3px); border-color: #91c1aa; box-shadow: 0 18px 40px rgba(28,50,42,.1); }
+.choice-card h3 { margin: 0 0 .35rem; font-size: 1.15rem; letter-spacing: -.03em; }
+.choice-card p { min-height: 3rem; margin-bottom: 1.15rem; line-height: 1.5; }
+h2, h3 { letter-spacing: -.035em; }
+h2 { font-size: clamp(1.6rem, 3vw, 2.1rem); margin-bottom: 1.15rem; }
+.card, .auth-container { background: var(--bg-surface); border: 1px solid #e7ebe7; border-radius: 18px; box-shadow: var(--shadow-soft); }
+.card { padding: 1.4rem; }
+.grid-3 { gap: 1rem; }
+.stat-card .label { letter-spacing: .09em; font-size: .72rem; font-weight: 750; }
+.stat-card .value { font-size: 2.7rem; letter-spacing: -.06em; }
+.btn { background: var(--accent); border-radius: 10px; padding: .78rem 1.1rem; box-shadow: 0 4px 12px rgba(23,123,101,.12); }
+.btn:hover { background: var(--accent-hover); transform: translateY(-1px); }
+.btn-secondary { background: #edf2ee; color: #263a32; box-shadow: none; }
+.btn-secondary:hover { background: #dfe9e2; }
+.btn-danger { background: var(--danger); box-shadow: none; }
+.btn-danger:hover { background: var(--danger-hover); }
+.filter-bar { background: #fff; border-color: #e7ebe7; border-radius: 14px; box-shadow: var(--shadow-soft); }
+input, select, textarea { background: #fbfcfb; border-color: #dfe5e0; border-radius: 10px; color: var(--text-main); }
+input:focus, select:focus, textarea:focus { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(23,123,101,.12); }
+input::placeholder, textarea::placeholder { color: #9aa59f; }
+.tag { background: #edf5ef; color: #27664f; font-weight: 650; }
+.status-pending { color: #956112; background: #fbf2df; }
+.status-approved { color: #177b65; background: #e4f3eb; }
+.status-rejected { color: #b3433e; background: #f9e9e7; }
+.table-container { border-color: #e7ebe7; border-radius: 15px; box-shadow: var(--shadow-soft); }
+th { background: #f5f7f4; color: #637169; letter-spacing: .06em; font-size: .72rem; }
+th, td { padding: .95rem 1rem; }
+td { color: #34433c; }
+tr:last-child td { border-bottom: 0; }
+.auth-container { margin: 2rem auto; padding: clamp(1.25rem, 4vw, 2rem); }
+.portal-choice-btn { border-radius: 10px; }
+.portal-choice-btn.active { background: var(--accent); }
+.auth-toggle { color: var(--accent); text-decoration: none; }
+.event-meta { color: var(--text-muted); }
+.event-description { color: #53645b; font-size: .92rem; line-height: 1.5; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+.price-meta { color: var(--accent); font-weight: 700; }
+.catalog-note { color: var(--text-muted); font-size: .86rem; margin: -1.2rem 0 1.3rem; }
+#screen-catalog > h2 { margin-bottom: 1.25rem; }
+#catalog-page-grid .card { min-height: 205px; transition: transform .2s, box-shadow .2s; }
+#catalog-page-grid .card:hover { transform: translateY(-3px); box-shadow: 0 18px 36px rgba(28,50,42,.1); }
+#details-view-action-container { width: 100%; }
+.app-footer { padding: 1.1rem 1rem 1.7rem; color: var(--text-muted); text-align: center; font-size: .83rem; }
+.app-footer strong { color: var(--text-main); }
+button, a, [role="button"] { -webkit-tap-highlight-color: transparent; }
+button:focus-visible, [onclick]:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible { outline: 3px solid rgba(23,123,101,.35); outline-offset: 2px; }
+button:disabled { opacity: .68; transform: none !important; }
+.theme-toggle { display: inline-flex; align-items: center; justify-content: center; border: 1px solid var(--bg-element); border-radius: 999px; padding: .42rem .72rem; background: var(--bg-surface); color: var(--text-main); font: inherit; font-size: .82rem; font-weight: 700; white-space: nowrap; cursor: pointer; transition: border-color .2s, color .2s, background .2s; }
+.theme-toggle:hover { border-color: var(--accent); color: var(--accent); }
+[data-theme="dark"] { color-scheme: dark; --bg-base: #0f172a; --bg-surface: #1e293b; --bg-element: #334155; --text-main: #f8fafc; --text-muted: #b0bdcd; --accent: #34d399; --accent-hover: #10b981; --danger: #fb7185; --danger-hover: #f43f5e; --warning: #fbbf24; --shadow-soft: 0 12px 34px rgba(0,0,0,.28); }
+[data-theme="dark"] header { background: rgba(15,23,42,.94); border-color: #26354a; }
+[data-theme="dark"] .user-badge { background: #172338; border-color: #334155; }
+[data-theme="dark"] .welcome-hero { border-color: #365648; background: radial-gradient(ellipse at 85% 15%, rgba(52,211,153,.16), transparent 34%), linear-gradient(120deg, #172c29 0%, #172338 63%, #1a2d2b 100%); }
+[data-theme="dark"] .welcome-hero::before { border-color: #365648; background: rgba(30,41,59,.72); }
+[data-theme="dark"] .welcome-hero p { color: #c3d4cc; }
+[data-theme="dark"] .choice-card { background: var(--bg-surface); border-color: #334155; }
+[data-theme="dark"] .choice-card:hover { border-color: #4b806a; }
+[data-theme="dark"] .card, [data-theme="dark"] .auth-container { border-color: #334155; }
+[data-theme="dark"] .btn-secondary { background: #334155; color: #f8fafc; }
+[data-theme="dark"] .btn-secondary:hover { background: #40516a; }
+[data-theme="dark"] .filter-bar { background: var(--bg-surface); border-color: #334155; }
+[data-theme="dark"] input, [data-theme="dark"] select, [data-theme="dark"] textarea { background: #172338; border-color: #40516a; color: var(--text-main); }
+[data-theme="dark"] input::placeholder, [data-theme="dark"] textarea::placeholder { color: #9aaabd; }
+[data-theme="dark"] .tag { background: #203c35; color: #a7f3d0; }
+[data-theme="dark"] .status-pending { color: #fcd780; background: #493a1f; }
+[data-theme="dark"] .status-approved { color: #86efc4; background: #173d34; }
+[data-theme="dark"] .status-rejected { color: #fda4af; background: #4a2832; }
+[data-theme="dark"] .table-container { border-color: #334155; }
+[data-theme="dark"] th { background: #172338; color: #b0bdcd; }
+[data-theme="dark"] td { color: #e2e8f0; }
+[data-theme="dark"] .event-description { color: #c2cedb; }
+[data-theme="dark"] #catalog-page-grid .card:hover { box-shadow: 0 18px 36px rgba(0,0,0,.38); }
+@media (max-width: 800px) {
+  header { align-items: flex-start; flex-wrap: wrap; gap: .65rem; }
+  .nav-links { width: 100%; overflow-x: auto; padding: .25rem 0 .4rem; scrollbar-width: thin; }
+  .nav-item { white-space: nowrap; }
+  main { padding: 1.1rem; }
+  .welcome-hero { margin-top: .2rem; padding: 2rem 1.4rem; border-radius: 21px; }
+  .welcome-hero h1 { font-size: clamp(2.35rem, 9vw, 3.5rem); }
+  .filter-bar { flex-direction: column; }
+  .filter-bar select { max-width: none !important; }
+  #screen-admin > div[style*="grid-template-columns: 1fr 1fr"] { grid-template-columns: 1fr !important; }
+  #screen-contact > div[style*="grid-template-columns: 1fr 1fr"] { grid-template-columns: 1fr !important; gap: 1rem !important; }
+  .table-container { max-width: calc(100vw - 2.2rem); }
+}
+@media (max-width: 560px) {
+  .auth-choice-grid { grid-template-columns: 1fr; }
+  .choice-card p { min-height: 0; }
+  .grid-3 { grid-template-columns: 1fr; }
+  .welcome-hero { padding: 1.65rem 1.2rem; }
+  .card { padding: 1.1rem; }
+  .user-badge { white-space: nowrap; }
+  #screen-details .card { padding: 1.25rem !important; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; transition-duration: .01ms !important; }
+}
+
+.demo-note { max-width: 760px; margin: 1.4rem auto; text-align: center; color: var(--text-muted); font-size: .86rem; line-height: 1.8; } .demo-note code { background: #edf2ee; padding: .15rem .4rem; border-radius: 5px; color: #285b49; } .app-footer span { display: block; margin-top: .25rem; } .empty-state { grid-column: 1 / -1; text-align: center; padding: 2rem; } .empty-state h3 { margin: 0 0 .4rem; } .empty-state p { color: var(--text-muted); }
+</style>
+</head>
+<body>
+
+    <!-- Persistent Navigation Bar -->
+    <header>
+        <div class="logo" onclick="handleLogoClick()">Gather</div>
+        <nav class="nav-links" id="app-navbar"></nav>
+    </header>
+
+    <main>
+        <!-- ================= HOME LANDING VIEW ================= -->
+        <section id="screen-home" class="app-screen active">
+            <div class="welcome-hero">
+                <h1>Find your people. Find your next event.</h1>
+                <p>Discover experiences worth looking forward to. Find a great event, book your place, and keep every plan together in one simple space.</p>
+            </div>
+            
+            <div class="auth-choice-grid">
+                <div class="choice-card" onclick="forceToAuthMode(true)">
+                    <h3>Welcome back</h3>
+                    <p>Sign in to see your bookings and pick up where you left off.</p>
+                    <button class="btn btn-secondary" style="padding: 0.5rem 1rem; cursor: pointer;">Sign in</button>
+                </div>
+                <div class="choice-card" onclick="forceToAuthMode(false)">
+                    <h3>New to Gather?</h3>
+                    <p>Create a free account to save your place at the events you love.</p>
+                    <button class="btn" style="padding: 0.5rem 1rem; cursor: pointer;">Create account</button>
+                </div>
+            </div>
+            <p class="demo-note">Create an account or sign in to get started. Administrator access is configured securely by the server operator.</p>
+            <p class="demo-note" id="server-required-note" hidden>You opened Gather directly as a file. The sign-in and create-account screens can open, but account actions require the server. Start Gather with <code>npm run dev</code>, then visit <code>http://localhost:5000</code>.</p>
+        </section>
+
+        <!-- ================= GATEWAY SCREEN ================= -->
+        <section id="screen-auth" class="app-screen">
+            <div class="auth-container">
+                <div class="portal-choice-wrapper">
+                    <button class="portal-choice-btn active" id="choice-user" onclick="swapPortalForm('user')">User Access</button>
+                    <button class="portal-choice-btn" id="choice-admin" onclick="swapPortalForm('admin')">Admin Secure</button>
+                </div>
+                <h2 id="auth-title">User Account Portal</h2>
+                <form id="auth-form" onsubmit="handleAuthSubmit(event)">
+                    <div class="form-group" id="name-group" style="display: none;">
+                        <label>Display Name</label>
+                        <input type="text" id="auth-name" placeholder="Alex Mercer">
+                    </div>
+                    <div class="form-group"><label>Email Address</label><input type="email" id="auth-email" required placeholder="name@domain.com"></div>
+                    <div class="form-group"><label>Password</label><input type="password" id="auth-password" required placeholder="••••••••"></div>
+                    <button type="submit" class="btn" id="auth-submit-btn">Sign In</button>
+                </form>
+                <p class="auth-toggle" id="auth-toggle-mode" onclick="toggleAuthMode()">New profile instance? Register here</p>
+            </div>
+        </section>
+
+        <!-- ================= BOOK TICKETS (CATALOG) ================= -->
+        <section id="screen-catalog" class="app-screen">
+            <h2>Discover events</h2>
+            <div class="filter-bar">
+                <input type="text" id="search-input" placeholder="Search events by name…" oninput="renderCatalogPage()">
+                <select id="category-filter" onchange="renderCatalogPage()" style="max-width: 200px;"></select>
+                <select id="city-filter" onchange="renderCatalogPage()" style="max-width: 200px;"><option value="All">All cities</option></select>
+            </div>
+            <div class="grid-3" id="catalog-page-grid"></div>
+        </section>
+
+        <!-- ================= EVENT DETAILS PAGE ================= -->
+        <section id="screen-details" class="app-screen">
+            <button class="btn btn-secondary" style="margin-bottom: 1.5rem; width: auto;" onclick="navigateTo('catalog')">&larr; Back to events</button>
+            <div class="card" style="padding: 2.5rem;">
+                <span class="tag" id="details-view-category">Category</span>
+                <h2 id="details-view-title" style="font-size: 2.25rem; margin: 0.75rem 0;">Event Title</h2>
+                <p class="event-meta" id="details-view-date" style="font-size: 1.05rem;">📅 Event date</p>
+                <p class="event-meta" id="details-view-location" style="font-size: 1.05rem; margin-top: .35rem;">📍 Venue and city</p>
+                <p class="event-meta" id="details-view-address" style="font-size: .95rem; margin-top: .2rem;"></p>
+                <p class="event-meta" id="details-view-price" style="font-size: 1.05rem; margin-top: .35rem;">Ticket price and fee</p>
+                <p class="event-meta" id="details-view-capacity" style="font-size: 1.05rem; margin-bottom: 2rem;">🎟 Availability Metrics</p>
+                <h3 style="border-bottom: 1px solid var(--bg-element); padding-bottom: 0.5rem; margin-bottom: 1rem;">About this event</h3>
+                <p id="details-view-description" style="color: var(--text-muted); line-height: 1.7; margin-bottom: 2rem; font-size: 1.1rem;"></p>
+                <div id="details-view-action-container" style="max-width: 320px;"></div>
+            </div>
+        </section>
+
+        <!-- ================= VIEW MY BOOKINGS ================= -->
+        <section id="screen-bookings" class="app-screen">
+            <h2>My bookings</h2>
+            <p style="color: var(--text-muted); margin-bottom: 2rem;">All your event plans, together in one place.</p>
+            <div class="grid-3" id="user-bookings-grid"></div>
+        </section>
+
+        <!-- ================= USER PROFILE ================= -->
+        <section id="screen-profile" class="app-screen">
+            <div style="max-width: 500px; margin: 0 auto;" class="card">
+                <h2>Your profile</h2>
+                <p style="color: var(--text-muted); margin-bottom: 1.5rem;">Keep your account details up to date.</p>
+                <form onsubmit="updateUserProfile(event)">
+                    <div class="form-group"><label>Display Name Label</label><input type="text" id="profile-name" required></div>
+                    <div class="form-group"><label>Email Record</label><input type="text" id="profile-email" disabled style="opacity: 0.5; cursor: not-allowed;"></div>
+                    <button type="submit" class="btn">Save changes</button>
+                </form>
+            </div>
+        </section>
+
+        <!-- ================= CONTACT DETAILS ================= -->
+        <section id="screen-contact" class="app-screen">
+            <div style="max-width: 700px; margin: 0 auto;" class="card">
+                <h2>Get in touch</h2>
+                <p style="color: var(--text-muted); margin-bottom: 2rem;">Need a hand with a booking or have a question? Send us a note and our team will be happy to help.</p>
+                
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 2rem; margin-bottom: 2rem;">
+                    <div>
+                        <h4 style="color: var(--accent); margin-bottom: 0.5rem;">Contact support</h4>
+                        <p class="event-meta" style="margin: 0.25rem 0;">📞 Operations: +1 (555) 839-2026</p>
+                        <p class="event-meta" style="margin: 0.25rem 0;">✉ Support: hello@gather.events</p>
+                    </div>
+                    <div>
+                        <h4 style="color: var(--accent); margin-bottom: 0.5rem;">Our office</h4>
+                        <p class="event-meta" style="line-height: 1.5;">Suite 404, Enterprise Slate Tower<br>Tech District Grid Area, CA 94103</p>
+                    </div>
+                </div>
+
+                <form id="contact-form" onsubmit="submitContact(event)">
+                    <h3 style="font-size: 1.15rem; margin-bottom: 1rem;">Send us a message</h3>
+                    <div class="form-group"><label for="contact-name">Your name</label><input type="text" id="contact-name" required minlength="2" maxlength="80"></div>
+                    <div class="form-group"><label for="contact-email">Email address</label><input type="email" id="contact-email" required maxlength="254"></div>
+                    <div class="form-group"><label for="contact-subject">Subject</label><input type="text" id="contact-subject" required minlength="3" maxlength="120" placeholder="What can we help with?"></div>
+                    <div class="form-group"><label for="contact-message">Your message</label><textarea id="contact-message" rows="4" required minlength="10" maxlength="5000"></textarea></div>
+                    <button type="submit" class="btn btn-secondary">Send message</button>
+                </form>
+            </div>
+        </section>
+
+        <!-- ================= ADMIN HUB ================= -->
+        <section id="screen-admin" class="app-screen">
+            <h2>Event dashboard</h2>
+            <div class="grid-3">
+                <div class="card stat-card accented"><span class="label">Events</span><span class="value" id="stat-events">0</span></div>
+                <div class="card stat-card"><span class="label">Members</span><span class="value" id="stat-users">0</span></div>
+                <div class="card stat-card"><span class="label">Bookings</span><span class="value" id="stat-bookings">0</span></div>
+            </div>
+
+            <div class="grid-3" style="margin-bottom: 3rem;" id="admin-charts-grid"></div>
+
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 2rem; margin-bottom: 3rem; align-items: start;">
+                <!-- Event Manager Form -->
+                <div class="card">
+                    <h3 id="form-action-title">Add New Event</h3>
+                    <form id="add-event-form" onsubmit="handleEventFormSubmit(event)">
+                        <input type="hidden" id="form-edit-id">
+                        <div class="form-group"><label>Event Title</label><input type="text" id="form-title" required></div>
+                        <div class="form-group"><label>Category Variant</label><select id="form-category-select"></select></div>
+                        <div class="form-group"><label>Detailed Description</label><textarea id="form-description" rows="3" required></textarea></div>
+                        <div class="form-group"><label>Event date</label><input type="date" id="form-date" required></div>
+                        <div class="form-group"><label>Start time (24-hour)</label><input type="time" id="form-start-time"></div>
+                        <div class="form-group"><label>Venue</label><input type="text" id="form-venue" maxlength="120" placeholder="Venue name"></div>
+                        <div class="form-group"><label>City</label><input type="text" id="form-city" maxlength="80" placeholder="e.g. Mumbai"></div>
+                        <div class="form-group"><label>Full address</label><input type="text" id="form-address" maxlength="240" placeholder="Area, city, state"></div>
+                        <div style="display:grid; grid-template-columns:1fr 1fr; gap:.75rem;">
+                            <div class="form-group"><label>Ticket price (₹)</label><input type="number" id="form-price" min="0" max="1000000" step="1" placeholder="Leave blank if TBA"></div>
+                            <div class="form-group"><label>Booking fee per ticket (₹)</label><input type="number" id="form-booking-fee" min="0" max="100000" step="1" placeholder="Leave blank if TBA"></div>
+                        </div>
+                        <div class="form-group"><label>Available places</label><input type="number" id="form-capacity" required min="1"></div>
+                        <div style="display:flex; gap:0.5rem;">
+                            <button type="submit" class="btn" id="form-submit-btn" style="flex:1;">Publish event</button>
+                            <button type="button" class="btn btn-secondary" id="form-cancel-edit" style="display:none;" onclick="resetAdminFormFields()">Cancel</button>
+                        </div>
+                    </form>
+                </div>
+
+                <!-- Event categories Frame -->
+                <div class="card" style="display: flex; flex-direction: column;">
+                    <h3>Event categories</h3>
+                    <form onsubmit="addNewCategory(event)" style="display: flex; gap: 0.5rem; margin-bottom: 1rem;">
+                        <input type="text" id="new-category-input" placeholder="Category Name" required style="flex:1;">
+                        <button type="submit" class="btn" style="width: auto;">Add</button>
+                    </form>
+                    <div class="table-container" style="max-height: 290px; overflow-y: auto;">
+                        <table>
+                            <thead><tr><th>Category Name</th><th>Action Operations</th></tr></thead>
+                            <tbody id="admin-categories-table"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- View All Bookings (Approve/Reject) -->
+            <h3>Booking requests</h3>
+            <div class="table-container" style="margin-bottom: 3rem;">
+                <table>
+                    <thead><tr><th>Attendee Profile</th><th>Email Key</th><th>Target Event Title</th><th>Current Status</th><th>Review Action Buttons</th></tr></thead>
+                    <tbody id="admin-bookings-table"></tbody>
+                </table>
+            </div>
+
+            <!-- Edit/Delete Event Data Table -->
+            <h3>Manage events</h3>
+            <div class="table-container" style="margin-bottom: 3rem;">
+                <table>
+                    <thead><tr><th>Event</th><th>Category</th><th>Date</th><th>Venue · City</th><th>Ticket + fee</th><th>Attendance</th><th>Actions</th></tr></thead>
+                    <tbody id="admin-events-table"></tbody>
+                </table>
+            </div>
+
+            <!-- Manage Users Table -->
+            <h3>Manage members</h3>
+            <div class="table-container">
+                <table>
+                    <thead><tr><th>Full Display Name</th><th>Unique Email Address</th><th>System Role Type</th><th>Security Operations</th></tr></thead>
+                    <tbody id="admin-users-table"></tbody>
+                </table>
+            </div>
+
+            <h3 style="margin-top:2.5rem;">Support inbox</h3>
+            <div class="table-container">
+                <table>
+                    <thead><tr><th>From</th><th>Subject &amp; message</th><th>Received</th><th>Status</th><th>Action</th></tr></thead>
+                    <tbody id="admin-messages-table"></tbody>
+                </table>
+            </div>
+        </section>
+    </main>
+
+    <footer class="app-footer"><strong>Gather.</strong> Make plans worth looking forward to.</footer>
+
+    <!-- Gather API client -->
+    <script src="app.js?v=dark-mode-1" defer></script>
+</body>
+</html>
