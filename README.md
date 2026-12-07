@@ -1,61 +1,75 @@
 # Gather
 
-Gather is an event discovery and booking app served by Express, with MongoDB persistence. The browser app uses a same-origin JSON API; it does not store passwords or booking records in `localStorage`.
+Gather is an event discovery and booking app built with Node.js, Express and MongoDB. Members can search events by city or category, view ticket prices and booking fees in Indian rupees, reserve a place and track their bookings. Administrators manage the catalog, review bookings and read support messages.
 
-## Requirements
+## Run the demo
 
-- Node.js 20.19 or newer
-- MongoDB running locally or a MongoDB connection string (unless using the disposable memory database)
+Install Node.js 20.19 or newer, then run these commands from the folder containing `package.json`:
 
-## Quick demo
+```sh
+npm ci
+npm run demo
+```
 
-From the project folder, run `npm install` and then `npm run demo`. Open <http://localhost:5000> in your browser. This starts Gather with a temporary in-memory database and the sample events; **accounts and bookings created in demo mode are cleared when the server stops**. Do not open `public/index.html` directly.
+The first run downloads a MongoDB binary and can take several minutes. When the terminal prints **Gather is ready**, open the URL it displays and keep the terminal running. The default address is <http://localhost:5000>. Opening the app through Express lets the browser use the same server for sign-in and bookings.
 
-On Windows ARM64, the demo launcher selects the Windows x64 MongoDB binary, which requires Windows x64 app emulation (available on Windows 11 on Arm). If that binary cannot run on your Windows version, set `DEMO_USE_MONGO_URI=true` and put a MongoDB Atlas or other MongoDB connection string in `MONGO_URI` in your local `.env` file, then run `npm run demo` again. Use a separate demo database: the app seeds sample events and writes accounts/bookings to whichever database you configure.
+The demo loads **24 fictional events across 13 categories**. Its temporary database is cleared when the server stops, including accounts, bookings and edits made during that session.
 
-## Run locally
+If port 5000 is already in use, choose another port before starting the demo. In PowerShell, run:
 
-1. Copy `.env.example` to `.env`.
-2. Choose a database. For persistent local data, ensure MongoDB is running and set `MONGO_URI`. For a quick disposable demo, set `USE_MEMORY_DB=true`; this starts an ephemeral MongoDB process and **all database contents are discarded when the server stops**. `SEED_DEMO_DATA=true` preloads the sample events.
-3. Set `ADMIN_EMAIL` and `ADMIN_PASSWORD` to create the first administrator. Use a unique email and a password of at least 12 characters. Never use a shared default password or commit `.env`.
-4. Install and start:
+```powershell
+$env:PORT = '5002'
+npm run demo
+```
 
-   ```sh
-   npm install
-   npm run dev
-   ```
+## Administrator access
 
-   Then open <http://localhost:5000>. Use `npm start` for a normal run without file watching. Do not double-click `public/index.html` or open it as a `file://` URL for normal use; the sign-in and create-account screens can preview, but authentication and bookings need the running server.
+Before starting the server, create a file named `.env` beside `server.js`. Set `ADMIN_EMAIL` to the email you want to sign in with and `ADMIN_PASSWORD` to a unique password of at least 12 characters. Keep this file private.
 
-When `SEED_DEMO_DATA=true`, Gather idempotently adds 24 illustrative sample events across 13 categories, plus those categories, without replacing existing records. Set it to `false` to disable sample event insertion. Sample titles, descriptions, dates, venues, prices and fees are fictional demonstration data, not verified event listings or prices from BookMyShow. Before publishing or accepting payment, replace them with details confirmed by the event organizer. The category breadth and listing metadata take inspiration from BookMyShow's [Events explore page](https://in.bookmyshow.com/explore/events) and [Mumbai events page](https://in.bookmyshow.com/explore/events-mumbai); the saved [reference notes](seed/REFERENCE.md) explain the mapping. New sign-ups are always regular users; the server is the only path that creates the configured initial administrator.
+At startup, Gather creates the administrator if that email is available. Choose **Sign in** in the app and enter those credentials. **Create account** registers a regular member. Changing the password in `.env` does not reset an existing administrator's password in a persistent database.
 
-Event listings support date and start time, venue, city, full address, ticket price and a separate per-ticket booking fee in Indian rupees. Existing event records without the newer fields remain readable and show the missing details as unannounced. The catalog can be searched and filtered by category and city.
+## Keep data between restarts
 
-## Frontend and backend alignment
+Start a local MongoDB service or use a hosted MongoDB database. For local development, add the following settings to your `.env` file. Replace the connection string if you use a hosted database.
 
-`public/index.html` provides the Gather-branded single-page interface, while `public/app.js` handles its forms and calls the Express API. The interface keeps the supplied prototype's main sections: sign-in and registration, event discovery and details, bookings, profile, contact, and an administrator area for metrics, events, categories, booking review, and users. The API also persists support messages. Accounts and bookings are stored server-side; do not copy the prototype's hard-coded demo accounts or `localStorage` authentication into this app. Configure the administrator through the environment variables above.
+```dotenv
+MONGO_URI=mongodb://127.0.0.1:27017/gather
+USE_MEMORY_DB=false
+SEED_DEMO_DATA=true
+```
 
-## What is included
+Run `npm run dev` for automatic reloads during development, or `npm start` for a normal launch. Sample events are inserted by seed key, so restarting preserves existing records. Set `SEED_DEMO_DATA=false` to skip sample event insertion.
 
-- `public/`: Gather frontend and API client
-- `models/`: Mongoose schemas for users, events, bookings, categories, sessions, and support messages
-- `server.js`: Express API, static hosting, database setup, optional seeds, and access controls
-- `seed/demoCatalog.js`: illustrative demo catalog; replace it with verified event data before production use
-- `seed/REFERENCE.md`: brief notes and official BookMyShow URLs used as interface/category references
+On Windows 11 on Arm, the temporary database uses x64 emulation. If the binary cannot run, set `DEMO_USE_MONGO_URI=true` and point `MONGO_URI` at a separate demo database before running `npm run demo`. In this mode, accounts and bookings persist in that database.
+
+## Project layout
+
+| Path | Purpose |
+| --- | --- |
+| `public/index.html`, `public/app.js` | Browser interface, forms and API client |
+| `server.js` | Express routes, database connection, startup and access controls |
+| `models/` | Mongoose models for users, sessions, events, categories, bookings and messages |
+| `seed/demoCatalog.js` | Sample event titles, schedules, venues, prices and fees |
+| `scripts/start-demo.js` | Demo startup and database selection |
+
+The catalog takes inspiration from BookMyShow’s event categories. All sample listings and prices are illustrative. [BookMyShow events](https://in.bookmyshow.com/explore/events)
 
 ## API overview
 
-- `POST /api/register`, `POST /api/login`, `POST /api/logout`, `GET /api/me`
-- `GET /api/events`, admin-only `POST/PATCH/DELETE /api/events`
-- `GET /api/categories`, admin-only category create/delete
-- `GET/POST /api/bookings`, cancel booking, and admin-only status review
-- `POST /api/contact` and the admin inbox/read-status actions under `/api/admin/messages`
-- `PUT /api/profile`
-- Admin-only `GET /api/admin/data` and `DELETE /api/admin/users/:id`
-- `GET /api/health`
+| Action | Endpoint |
+| --- | --- |
+| Check database connectivity | `GET /api/health` |
+| Register, sign in or sign out | `POST /api/register`, `POST /api/login`, `POST /api/logout` |
+| View or update your profile | `GET /api/me`, `PUT /api/profile` |
+| Browse events and categories | `GET /api/events`, `GET /api/categories` |
+| View, create or cancel bookings | `GET /api/bookings`, `POST /api/bookings`, `DELETE /api/bookings/:id` |
+| Contact the team | `POST /api/contact` |
+| View the admin dashboard or review a booking | `GET /api/admin/data`, `PATCH /api/bookings/:id/status` |
 
-The API uses HTTP-only, SameSite session cookies. Session tokens are random, stored as SHA-256 hashes in MongoDB, and expire after seven days. Write requests require a custom request header to reduce cross-site request-forgery exposure. Passwords are bcrypt-hashed. Event capacity is reserved atomically when a booking is created; unique indexes prevent duplicate reservations for the same member and event.
+Authenticated requests use a session cookie. Clients must include the `X-Requested-With: GatherApp` header on write requests. Passwords are hashed with bcrypt. Session cookies are HTTP-only and use SameSite=Lax. The server stores hashed session tokens in MongoDB and expires them after seven days. Booking creation reserves capacity atomically, and a unique index prevents duplicate reservations for the same member and event.
 
-## Deployment notes
+## Deployment
 
-Use HTTPS in production so session cookies receive the `Secure` attribute. Keep `.env` private, use a least-privilege MongoDB user, set a strong admin password, restrict `CORS_ORIGINS` if serving the frontend from another origin, and back up the database. This starter keeps authentication/session data in MongoDB but its login throttling counter is process-local; for a multi-instance deployment, move rate limiting to a shared store and add production monitoring/backups. `USE_MEMORY_DB` is for local demos only, not production.
+Use a persistent MongoDB database with backups, enable HTTPS and set `NODE_ENV=production` for secure session cookies. Configure `CORS_ORIGINS` if the frontend runs on a separate origin. Login throttling uses process-local counters, so a deployment with multiple server instances needs a shared rate limiter.
+
+Filter files
